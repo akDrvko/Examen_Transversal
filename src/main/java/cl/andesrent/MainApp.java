@@ -1,11 +1,7 @@
 package cl.andesrent;
 
 import cl.andesrent.controlador.MainController;
-import cl.andesrent.dao.ArriendoDAO;
-import cl.andesrent.dao.ArriendoDAOMySQL;
-import cl.andesrent.dao.ClienteDAO;
-import cl.andesrent.dao.ClienteDAOMySQL;
-import cl.andesrent.dao.ConexionBD;
+import cl.andesrent.dao.*;
 import cl.andesrent.repositorio.ArriendoRepository;
 import cl.andesrent.repositorio.ClienteRepository;
 import javafx.application.Application;
@@ -24,8 +20,8 @@ public class MainApp extends Application{
     public void start(Stage escenario) throws IOException {
 
         ConexionBD conexionBD = new ConexionBD();
-        ArriendoDAO arriendoDAO = new ArriendoDAOMySQL(conexionBD);
-        ClienteDAO clienteDAO = new ClienteDAOMySQL(conexionBD);
+        ArriendoDAO arriendoDAO = new ArriendoDAOMysql(conexionBD);
+        ClienteDAO clienteDAO = new ClienteDAOMysql(conexionBD);
         ArriendoRepository arriendoRepository = new ArriendoRepository(arriendoDAO);
         ClienteRepository clienteRepository = new ClienteRepository(clienteDAO);
 

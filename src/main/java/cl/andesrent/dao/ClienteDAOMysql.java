@@ -66,4 +66,67 @@ public class ClienteDAOMysql implements ClienteDAO {
             throw new PersistenciaExcepcion("No se pudo eliminar el cliente " + rut, e);
         }
     }
+
+    @Override
+    public Optional<Cliente> buscarPorRut(String rut) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_BUSCAR)) {
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo buscar el cliente " + rut, e);
+        }
+    }
+
+    @Override
+    public List<Cliente> listarTodos() throws PersistenciaExcepcion {
+        List<Cliente> clientes = new ArrayList<>();
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_LISTAR);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                clientes.add(mapear(rs));
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo obtener la lista de clientes", e);
+        }
+        return clientes;
+    }
+
+    @Override
+    public boolean existe(String rut) throws PersistenciaExcepcion {
+        return hayFilas(SQL_EXISTE, rut, "verificar el cliente " + rut);
+    }
+
+    @Override
+    public boolean tieneArriendos(String rut) throws PersistenciaExcepcion {
+        return hayFilas(SQL_TIENE_ARRIENDOS, rut, "consultar los arriendos del cliente " + rut);
+    }
+
+    private boolean hayFilas(String sql, String rut, String operacion) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo " + operacion, e);
+        }
+    }
+
+    private Cliente mapear(ResultSet rs) throws SQLException {
+        return new Cliente(rs.getString("rut"), rs.getString("nombre_completo"),
+                rs.getString("telefono"));
+    }
+
+    private void verificarFilas(int filasAfectadas, String operacion) throws SQLException {
+        if (filasAfectadas != 1) {
+            throw new SQLException("Se esperaba afectar 1 fila al " + operacion
+                    + " pero se afectaron " + filasAfectadas);
+        }
+    }
 }
+
