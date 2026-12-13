@@ -1,6 +1,6 @@
 package cl.andesrent.modelo;
 
-import cl.andesrent.excepcion.ValidacionException;
+import cl.andesrent.excepcion.ValidacionExcepcion;
 import cl.andesrent.util.Validador;
 
 public class Carpa extends Arriendo{
@@ -62,14 +62,14 @@ public class Carpa extends Arriendo{
     }
 
     @Override
-    public void validar() throws ValidacionException {
+    public void validar() throws ValidacionExcepcion {
         super.validar();
         Validador.validarRango("Capacidad de personas", capacidadPersonas,
                 CAPACIDAD_MINIMA, CAPACIDAD_MAXIMA);
         if (temporada == null) {
-            throw new ValidacionException("Debe seleccionar la temporada de la carpa.");
+            throw new ValidacionExcepcion("Debe seleccionar la temporada de la carpa.");
         }
     }
 }
 
-}
+

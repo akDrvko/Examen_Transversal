@@ -1,7 +1,7 @@
 package cl.andesrent.modelo;
 
-import cl.andesrent.modelo.excepcion.ValidacionException;
-import cl.andesrent.modelo.util.Validador;
+import cl.andesrent.excepcion.ValidacionExcepcion;
+import cl.andesrent.util.Validador;
 
 public abstract class Arriendo {
 
@@ -85,16 +85,16 @@ public abstract class Arriendo {
         return estado != Estado.DEVUELTO;
     }
 
-    public void validar() throws ValidacionException {
+    public void validar() throws ValidacionExcepcion {
         Validador.validarCodigo(codigo, getPrefijo());
         Validador.validarTexto("Marca", marca, 50);
         Validador.validarTexto("Modelo", modelo, 50);
         Validador.validarRango("Días de arriendo", diasArriendo, DIAS_MINIMO, DIAS_MAXIMO);
         if (cliente == null) {
-            throw new ValidacionException("El arriendo debe estar asociado a un cliente.");
+            throw new ValidacionExcepcion("El arriendo debe estar asociado a un cliente.");
         }
         if (estado == null) {
-            throw new ValidacionException("El arriendo debe tener un estado.");
+            throw new ValidacionExcepcion("El arriendo debe tener un estado.");
         }
     }
 
@@ -104,4 +104,4 @@ public abstract class Arriendo {
     }
 }
 
-}
+

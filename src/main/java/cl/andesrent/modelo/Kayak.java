@@ -1,6 +1,6 @@
 package cl.andesrent.modelo;
 
-import cl.andesrent.excepcion.ValidacionException;
+import cl.andesrent.excepcion.ValidacionExcepcion;
 import cl.andesrent.util.Validador;
 
 public class Kayak extends Arriendo implements ConGarantia {
@@ -63,12 +63,12 @@ public class Kayak extends Arriendo implements ConGarantia {
     }
 
     @Override
-    public void validar() throws ValidacionException {
+    public void validar() throws ValidacionExcepcion {
         super.validar();
         Validador.validarRango("Cantidad de remeros", cantidadRemeros,
                 REMEROS_MINIMO, REMEROS_MAXIMO);
         if (uso == null) {
-            throw new ValidacionException("Debe seleccionar el tipo de uso del kayak.");
+            throw new ValidacionExcepcion("Debe seleccionar el tipo de uso del kayak.");
         }
     }
 }

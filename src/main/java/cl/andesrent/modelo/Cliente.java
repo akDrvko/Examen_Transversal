@@ -1,6 +1,6 @@
 package cl.andesrent.modelo;
 
-import cl.andesrent.excepcion.ValidacionException;
+import cl.andesrent.excepcion.ValidacionExcepcion;
 import cl.andesrent.util.Validador;
 
 import java.util.Objects;
@@ -37,7 +37,7 @@ public class Cliente {
         this.telefono = telefono;
     }
 
-    public void validar() throws ValidacionException {
+    public void validar() throws ValidacionExcepcion {
         Validador.validarRut(rut);
         Validador.validarNombre(nombreCompleto);
         Validador.validarTelefono(telefono);

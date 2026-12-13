@@ -1,6 +1,6 @@
 package cl.andesrent.modelo;
 
-import cl.andesrent.excepcion.ValidacionException;
+import cl.andesrent.excepcion.ValidacionExcepcion;
 import cl.andesrent.util.Validador;
 
 public class Bicicleta extends Arriendo implements ConGarantia{
@@ -68,11 +68,11 @@ public class Bicicleta extends Arriendo implements ConGarantia{
     }
 
     @Override
-    public void validar() throws ValidacionException {
+    public void validar() throws ValidacionExcepcion {
         super.validar();
         Validador.validarRango("Tamaño de aro", tamanoAro, ARO_MINIMO, ARO_MAXIMO);
         if (tipoBicicleta == null) {
-            throw new ValidacionException("Debe seleccionar el tipo de bicicleta.");
+            throw new ValidacionExcepcion("Debe seleccionar el tipo de bicicleta.");
         }
     }
 }
@@ -80,4 +80,3 @@ public class Bicicleta extends Arriendo implements ConGarantia{
 
 
 
-}

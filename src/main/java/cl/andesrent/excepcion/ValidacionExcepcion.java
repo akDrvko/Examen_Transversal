@@ -4,11 +4,11 @@ public class ValidacionExcepcion extends Exception{
 
     private static final long serialVersionUID = 1L;
 
-    public ValidacionException(String mensaje) {
+    public ValidacionExcepcion(String mensaje) {
         super(mensaje);
     }
 
-    public ValidacionException(String mensaje, Throwable causa) {
+    public ValidacionExcepcion(String mensaje, Throwable causa) {
         super(mensaje, causa);
     }
 }
