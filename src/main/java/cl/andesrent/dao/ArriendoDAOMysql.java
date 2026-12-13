@@ -66,7 +66,7 @@ public class ArriendoDAOMysql implements ArriendoDAO {
 
     private final ConexionBD conexionBD;
 
-    public ArriendoDAOMySQL(ConexionBD conexionBD) { this.conexionBD = conexionBD; }
+    public ArriendoDAOMysql(ConexionBD conexionBD) { this.conexionBD = conexionBD; }
 
     @Override
     public void insertar(Arriendo arriendo) throws PersistenciaExcepcion {
