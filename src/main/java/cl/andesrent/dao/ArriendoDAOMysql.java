@@ -132,4 +132,182 @@ public class ArriendoDAOMysql {
             throw new PersistenciaExcepcion("No se pudo cambiar el estado del arriendo " + codigo, e);
         }
     }
+
+    @Override
+    public void eliminar(String codigo) throws PersistenciaExcepcion {
+
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_ELIMINAR)) {
+            ps.setString(1, codigo);
+            verificarFilas(ps.executeUpdate(), "eliminar el arriendo " + codigo);
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo eliminar el arriendo " + codigo, e);
+        }
+    }
+
+    @Override
+    public Optional<Arriendo> buscarPorCodigo(String codigo) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_BUSCAR)) {
+            ps.setString(1, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo buscar el arriendo " + codigo, e);
+        }
+    }
+
+    @Override
+    public List<Arriendo> listarTodos() throws PersistenciaExcepcion {
+        List<Arriendo> arriendos = new ArrayList<>();
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_LISTAR);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                arriendos.add(mapear(rs));
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo obtener la lista de arriendos", e);
+        }
+        return arriendos;
+    }
+
+    @Override
+    public boolean existeCodigo(String codigo) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_EXISTE)) {
+            ps.setString(1, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo verificar el código " + codigo, e);
+        }
+    }
+
+    @Override
+    public int contarPorCliente(String rut) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_CONTAR_POR_CLIENTE)) {
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo contar los arriendos del cliente " + rut, e);
+        }
+    }
+
+    @Override
+    public int contarActivosPorTipo(String prefijo) throws PersistenciaExcepcion {
+        try (Connection con = conexionBD.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(SQL_CONTAR_ACTIVOS_POR_TIPO)) {
+            ps.setString(1, prefijo + "-%");
+            ps.setString(2, Estado.DEVUELTO.getEtiqueta());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaExcepcion("No se pudo contar los equipos activos de tipo " + prefijo, e);
+        }
+    }
+
+    private void guardarDetalle(Connection con, Arriendo arriendo, boolean nuevo)
+            throws SQLException {
+        if (arriendo instanceof Carpa) {
+            Carpa carpa = (Carpa) arriendo;
+            try (PreparedStatement ps = con.prepareStatement(
+                    nuevo ? SQL_INSERTAR_CARPA : SQL_ACTUALIZAR_CARPA)) {
+                if (nuevo) {
+                    ps.setString(1, carpa.getCodigo());
+                    ps.setInt(2, carpa.getCapacidadPersonas());
+                    ps.setString(3, carpa.getTemporada().getEtiqueta());
+                } else {
+                    ps.setInt(1, carpa.getCapacidadPersonas());
+                    ps.setString(2, carpa.getTemporada().getEtiqueta());
+                    ps.setString(3, carpa.getCodigo());
+                }
+                verificarFilas(ps.executeUpdate(), "guardar los datos de la carpa " + carpa.getCodigo());
+            }
+        } else if (arriendo instanceof Bicicleta) {
+            Bicicleta bici = (Bicicleta) arriendo;
+            try (PreparedStatement ps = con.prepareStatement(
+                    nuevo ? SQL_INSERTAR_BICICLETA : SQL_ACTUALIZAR_BICICLETA)) {
+                if (nuevo) {
+                    ps.setString(1, bici.getCodigo());
+                    ps.setInt(2, bici.getTamanoAro());
+                    ps.setString(3, bici.getTipoBicicleta().getEtiqueta());
+                } else {
+                    ps.setInt(1, bici.getTamanoAro());
+                    ps.setString(2, bici.getTipoBicicleta().getEtiqueta());
+                    ps.setString(3, bici.getCodigo());
+                }
+                verificarFilas(ps.executeUpdate(), "guardar los datos de la bicicleta " + bici.getCodigo());
+            }
+        } else if (arriendo instanceof Kayak) {
+            Kayak kayak = (Kayak) arriendo;
+            try (PreparedStatement ps = con.prepareStatement(
+                    nuevo ? SQL_INSERTAR_KAYAK : SQL_ACTUALIZAR_KAYAK)) {
+                if (nuevo) {
+                    ps.setString(1, kayak.getCodigo());
+                    ps.setInt(2, kayak.getCantidadRemeros());
+                    ps.setString(3, kayak.getUso().getEtiqueta());
+                } else {
+                    ps.setInt(1, kayak.getCantidadRemeros());
+                    ps.setString(2, kayak.getUso().getEtiqueta());
+                    ps.setString(3, kayak.getCodigo());
+                }
+                verificarFilas(ps.executeUpdate(), "guardar los datos del kayak " + kayak.getCodigo());
+            }
+        } else {
+            throw new SQLException("Tipo de arriendo no soportado: " + arriendo.getClass().getName());
+        }
+    }
+
+    private Arriendo mapear(ResultSet rs) throws SQLException {
+        String codigo = rs.getString("codigo");
+        String marca = rs.getString("marca");
+        String modelo = rs.getString("modelo");
+        int dias = rs.getInt("dias_arriendo");
+        Estado estado = Estado.desdeEtiqueta(rs.getString("estado"));
+        Cliente cliente = new Cliente(rs.getString("rut"), rs.getString("nombre_completo"),
+                rs.getString("telefono"));
+
+        String prefijo = codigo.substring(0, 3);
+        if (Carpa.PREFIJO.equals(prefijo)) {
+            return new Carpa(codigo, marca, modelo, dias, estado, cliente,
+                    rs.getInt("capacidad_personas"),
+                    Temporada.desdeEtiqueta(rs.getString("temporada")));
+        }
+        if (Bicicleta.PREFIJO.equals(prefijo)) {
+            return new Bicicleta(codigo, marca, modelo, dias, estado, cliente,
+                    rs.getInt("tamano_aro"),
+                    TipoBicicleta.desdeEtiqueta(rs.getString("tipo_bicicleta")));
+        }
+        if (Kayak.PREFIJO.equals(prefijo)) {
+            return new Kayak(codigo, marca, modelo, dias, estado, cliente,
+                    rs.getInt("cantidad_remeros"),
+                    UsoKayak.desdeEtiqueta(rs.getString("uso")));
+        }
+        throw new SQLException("Prefijo de código desconocido: " + codigo);
+    }
+
+    private void verificarFilas(int filasAfectadas, String operacion) throws SQLException {
+        if (filasAfectadas != 1) {
+            throw new SQLException("Se esperaba afectar 1 fila al " + operacion
+                    + " pero se afectaron " + filasAfectadas);
+        }
+    }
+
+    private void revertir(Connection con) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException e) {
+                System.err.println("No se pudo revertir la transacción: " + e.getMessage());
+            }
+        }
+    }
+
 }
