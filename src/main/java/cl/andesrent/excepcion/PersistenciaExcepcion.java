@@ -3,11 +3,11 @@ package cl.andesrent.excepcion;
 public class PersistenciaExcepcion extends Exception{
     private static final long serialVersionUID = 1L;
 
-    public PersistenciaException(String mensaje) {
+    public PersistenciaExcepcion(String mensaje) {
         super(mensaje);
     }
 
-    public PersistenciaException(String mensaje, Throwable causa) {
+    public PersistenciaExcepcion(String mensaje, Throwable causa) {
         super(mensaje, causa);
     }
 }
