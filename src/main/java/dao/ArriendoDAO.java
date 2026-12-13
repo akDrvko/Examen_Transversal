@@ -1,4 +1,4 @@
 package dao;
 
-public class ArriendoDAO {
+public interface ArriendoDAO {
 }
