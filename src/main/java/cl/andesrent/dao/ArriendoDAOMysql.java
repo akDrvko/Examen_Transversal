@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ArriendoDAOMysql {
+public class ArriendoDAOMysql implements ArriendoDAO {
 
     private static final String SQL_SELECT_BASE =
             "SELECT a.codigo, a.marca, a.modelo, a.dias_arriendo, a.estado, "
@@ -66,9 +66,7 @@ public class ArriendoDAOMysql {
 
     private final ConexionBD conexionBD;
 
-    public ArriendoDAOMySQL(ConexionBD conexionBD) {
-        this.conexionBD = conexionBD;
-    }
+    public ArriendoDAOMySQL(ConexionBD conexionBD) { this.conexionBD = conexionBD; }
 
     @Override
     public void insertar(Arriendo arriendo) throws PersistenciaExcepcion {
