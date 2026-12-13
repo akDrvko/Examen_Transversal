@@ -2,11 +2,11 @@ package cl.andesrent.excepcion;
 
 public class ReglaNegocioExcepcion extends Exception{
 
-    public ReglaNegocioException(String mensaje) {
+    public ReglaNegocioExcepcion(String mensaje) {
         super(mensaje);
     }
 
-    public ReglaNegocioException(String mensaje, Throwable causa) {
+    public ReglaNegocioExcepcion(String mensaje, Throwable causa) {
         super(mensaje, causa);
     }
 }
