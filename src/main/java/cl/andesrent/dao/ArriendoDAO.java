@@ -1,4 +1,4 @@
-package dao;
+package cl.andesrent.dao;
 
 public interface ArriendoDAO {
 }

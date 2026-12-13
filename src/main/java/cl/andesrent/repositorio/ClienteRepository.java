@@ -1,4 +1,4 @@
-package repositorio;
+package cl.andesrent.repositorio;
 
 public class ClienteRepository {
 }
