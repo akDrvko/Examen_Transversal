@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="560" prefWidth="640" spacing="12" styleClass="raiz" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.andesrent.controlador.ClientesController">
+    <padding>
+        <Insets bottom="20" left="24" right="24" top="20" />
+    </padding>
+
+    <Label styleClass="titulo" text="Clientes" />
+
+    <TextField fx:id="txtFiltro" promptText="Buscar por RUT, nombre o teléfono..." />
+
+    <TableView fx:id="tablaClientes" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colRut" prefWidth="120" text="RUT" />
+            <TableColumn fx:id="colNombre" prefWidth="320" text="Nombre completo" />
+            <TableColumn fx:id="colTelefono" prefWidth="120" text="Teléfono" />
+        </columns>
+    </TableView>
+
+    <GridPane hgap="12" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="110" prefWidth="120" />
+            <ColumnConstraints hgrow="ALWAYS" minWidth="220" />
+        </columnConstraints>
+        <Label text="RUT" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <TextField fx:id="txtRut" promptText="Ej: 12.345.678-5" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <Label text="Nombre completo" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+        <Label text="Teléfono" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <TextField fx:id="txtTelefono" promptText="9 dígitos" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+      <rowConstraints>
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+      </rowConstraints>
+    </GridPane>
+
+    <Label fx:id="lblMensaje" wrapText="true" />
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <Button fx:id="btnGuardar" defaultButton="true" onAction="#onGuardar" styleClass="boton-primario" text="Guardar" />
+        <Button fx:id="btnNuevo" onAction="#onNuevo" text="Limpiar / Nuevo" />
+        <Button fx:id="btnEliminar" onAction="#onEliminar" styleClass="boton-peligro" text="Eliminar" />
+        <HBox HBox.hgrow="ALWAYS" />
+        <Button fx:id="btnCerrar" cancelButton="true" onAction="#onCerrar" text="Cerrar" />
+    </HBox>
+</VBox>
