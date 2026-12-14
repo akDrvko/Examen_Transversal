@@ -53,4 +53,101 @@ public class ArriendoRepository {
         return CAPACIDAD_POR_TIPO.getOrDefault(prefijo, 0);
     }
 
+    public void registrar(Arriendo nuevo)
+            throws ValidacionExcepcion, ReglaNegocioExcepcion, PersistenciaExcepcion {
+        nuevo.validar();
+        if (dao.existeCodigo(nuevo.getCodigo())) {
+            throw new ReglaNegocioExcepcion("El código " + nuevo.getCodigo() + " ya está registrado.");
+        }
+        validarLimiteCliente(nuevo);
+        int capacidad = capacidadMaxima(nuevo.getPrefijo());
+        if (dao.contarActivosPorTipo(nuevo.getPrefijo()) >= capacidad) {
+            throw new ReglaNegocioExcepcion("No hay disponibilidad: ya hay " + capacidad
+                    + " equipos de tipo " + nuevo.getTipo().toLowerCase()
+                    + " sin devolver (máximo permitido).");
+        }
+        nuevo.setEstado(Estado.RESERVADO);
+        dao.insertar(nuevo);
+        arriendos.add(nuevo);
+    }
+
+    public void modificar(Arriendo modificado)
+            throws ValidacionExcepcion, ReglaNegocioExcepcion, PersistenciaExcepcion {
+        Arriendo actual = buscar(modificado.getCodigo());
+        if (actual == null) {
+            throw new ReglaNegocioExcepcion("No existe el arriendo " + modificado.getCodigo() + ".");
+        }
+        if (actual.getEstado().esFinal()) {
+            throw new ReglaNegocioExcepcion("Un arriendo devuelto no se puede modificar.");
+        }
+        modificado.setEstado(actual.getEstado());
+        modificado.validar();
+        if (!actual.getCliente().getRut().equals(modificado.getCliente().getRut())) {
+            validarLimiteCliente(modificado);
+        }
+        dao.actualizar(modificado);
+        ListIterator<Arriendo> it = arriendos.listIterator();
+        while (it.hasNext()) {
+            if (it.next().getCodigo().equals(modificado.getCodigo())) {
+                it.set(modificado);
+                break;
+            }
+        }
+    }
+
+    public Estado avanzarEstado(String codigo) throws ReglaNegocioExcepcion, PersistenciaExcepcion {
+        Arriendo arriendo = buscar(codigo);
+        if (arriendo == null) {
+            throw new ReglaNegocioExcepcion("No existe el arriendo " + codigo + ".");
+        }
+        if (arriendo.getEstado().esFinal()) {
+            throw new ReglaNegocioExcepcion("El arriendo " + codigo + " ya fue devuelto.");
+        }
+        Estado nuevoEstado = arriendo.getEstado().siguiente();
+        dao.actualizarEstado(codigo, nuevoEstado);
+        arriendo.setEstado(nuevoEstado);
+        return nuevoEstado;
+    }
+
+    public void eliminar(String codigo) throws PersistenciaExcepcion {
+        dao.eliminar(codigo);
+        arriendos.removeIf(a -> a.getCodigo().equals(codigo));
+    }
+
+    public Arriendo buscar(String codigo) {
+        for (Arriendo a : arriendos) {
+            if (a.getCodigo().equals(codigo)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    public int calcularGarantiasActivas() {
+        int total = 0;
+        for (Arriendo a : arriendos) {
+            if (a.estaActivo() && a instanceof ConGarantia) {
+                total += ((ConGarantia) a).calcularGarantia();
+            }
+        }
+        return total;
+    }
+
+    public static int sumarCostos(List<? extends Arriendo> lista) {
+        int total = 0;
+        for (Arriendo a : lista) {
+            total += a.calcularCostoTotal();
+        }
+        return total;
+    }
+
+    private void validarLimiteCliente(Arriendo arriendo)
+            throws ReglaNegocioExcepcion, PersistenciaExcepcion {
+        if (dao.contarPorCliente(arriendo.getCliente().getRut()) >= MAX_ARRIENDOS_POR_CLIENTE) {
+            throw new ReglaNegocioExcepcion("El cliente " + arriendo.getCliente().getNombreCompleto()
+                    + " ya tiene " + MAX_ARRIENDOS_POR_CLIENTE + " arriendos (máximo permitido).");
+        }
+    }
+
 }
+
