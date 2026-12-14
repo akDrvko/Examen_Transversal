@@ -123,4 +123,94 @@ public class FormularioArriendoController {
         return resultado;
     }
 
+    @FXML
+    private void onGuardar() {
+        lblError.setText("");
+        try {
+            Arriendo arriendo = construirArriendo();
+            guardador.guardar(arriendo);
+            resultado = arriendo;
+            guardado = true;
+            cerrar();
+        } catch (ValidacionExcepcion e) {
+            lblError.setText(e.getMessage());
+        } catch (ReglaNegocioExcepcion e) {
+            lblError.setText(e.getMessage());
+        } catch (PersistenciaExcepcion e) {
+            lblError.setText("Error de base de datos: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onCancelar() {
+        cerrar();
+    }
+
+    private void mostrarPanelDelTipo(String tipo) {
+        mostrar(panelCarpa, CARPA.equals(tipo));
+        mostrar(panelBicicleta, BICICLETA.equals(tipo));
+        mostrar(panelKayak, KAYAK.equals(tipo));
+        if (!editando && tipo != null && txtCodigo.getText().isEmpty()) {
+            txtCodigo.setPromptText("Ej: " + prefijoDe(tipo) + "-0123");
+        }
+    }
+
+    private void mostrar(GridPane panel, boolean visible) {
+        panel.setVisible(visible);
+        panel.setManaged(visible);
+    }
+
+    private String prefijoDe(String tipo) {
+        if (CARPA.equals(tipo)) {
+            return Carpa.PREFIJO;
+        }
+        if (BICICLETA.equals(tipo)) {
+            return Bicicleta.PREFIJO;
+        }
+        return Kayak.PREFIJO;
+    }
+
+    private Arriendo construirArriendo() throws ValidacionExcepcion {
+        String tipo = cmbTipo.getValue();
+        String codigo = Validador.validarCodigo(txtCodigo.getText(), prefijoDe(tipo));
+        String marca = Validador.validarTexto("Marca", txtMarca.getText(), 50);
+        String modelo = Validador.validarTexto("Modelo", txtModelo.getText(), 50);
+        int dias = Validador.parsearEntero("Días de arriendo", txtDias.getText(),
+                Arriendo.DIAS_MINIMO, Arriendo.DIAS_MAXIMO);
+        Cliente cliente = cmbCliente.getValue();
+        if (cliente == null) {
+            throw new ValidacionExcepcion("Debe seleccionar un cliente.");
+        }
+        Estado estado = editando ? estadoActual : Estado.RESERVADO;
+
+        if (CARPA.equals(tipo)) {
+            int capacidad = Validador.parsearEntero("Capacidad (personas)", txtCapacidad.getText(),
+                    Carpa.CAPACIDAD_MINIMA, Carpa.CAPACIDAD_MAXIMA);
+            Temporada temporada = cmbTemporada.getValue();
+            if (temporada == null) {
+                throw new ValidacionExcepcion("Debe seleccionar la temporada de la carpa.");
+            }
+            return new Carpa(codigo, marca, modelo, dias, estado, cliente, capacidad, temporada);
+        }
+        if (BICICLETA.equals(tipo)) {
+            int aro = Validador.parsearEntero("Tamaño de aro", txtAro.getText(),
+                    Bicicleta.ARO_MINIMO, Bicicleta.ARO_MAXIMO);
+            TipoBicicleta tipoBici = cmbTipoBicicleta.getValue();
+            if (tipoBici == null) {
+                throw new ValidacionExcepcion("Debe seleccionar el tipo de bicicleta.");
+            }
+            return new Bicicleta(codigo, marca, modelo, dias, estado, cliente, aro, tipoBici);
+        }
+        int remeros = Validador.parsearEntero("Cantidad de remeros", txtRemeros.getText(),
+                Kayak.REMEROS_MINIMO, Kayak.REMEROS_MAXIMO);
+        UsoKayak uso = cmbUso.getValue();
+        if (uso == null) {
+            throw new ValidacionExcepcion("Debe seleccionar el tipo de uso del kayak.");
+        }
+        return new Kayak(codigo, marca, modelo, dias, estado, cliente, remeros, uso);
+    }
+
+    private void cerrar() {
+        ((Stage) lblError.getScene().getWindow()).close();
+    }
 }
