@@ -65,4 +65,94 @@ public class ClientesController {
         limpiarFormulario();
     }
 
+    public void setRepositorio(ClienteRepository repositorio) {
+        this.repositorio = repositorio;
+        datos.setAll(repositorio.listar());
+    }
+
+    @FXML
+    private void onGuardar() {
+        try {
+            String rut = Validador.validarRut(txtRut.getText());
+            String nombre = Validador.validarNombre(txtNombre.getText());
+            String telefono = Validador.validarTelefono(txtTelefono.getText());
+            Cliente cliente = new Cliente(rut, nombre, telefono);
+
+            if (editando) {
+                repositorio.modificar(cliente);
+            } else {
+                repositorio.registrar(cliente);
+            }
+            datos.setAll(repositorio.listar());
+            limpiarFormulario();
+            mostrarMensaje("Cliente guardado correctamente.", false);
+        } catch (ValidacionExcepcion e) {
+            mostrarMensaje(e.getMessage(), true);
+        } catch (ReglaNegocioExcepcion e) {
+            mostrarMensaje(e.getMessage(), true);
+        } catch (PersistenciaExcepcion e) {
+            mostrarMensaje("Error de base de datos: " + e.getMessage(), true);
+        }
+    }
+
+    @FXML
+    private void onNuevo() {
+        limpiarFormulario();
+    }
+
+    @FXML
+    private void onEliminar() {
+        Cliente seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            return;
+        }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Eliminar al cliente " + seleccionado.getNombreCompleto() + "?",
+                ButtonType.OK, ButtonType.CANCEL);
+        confirmacion.setHeaderText(null);
+        if (!confirmacion.showAndWait().filter(b -> b == ButtonType.OK).isPresent()) {
+            return;
+        }
+        try {
+            repositorio.eliminar(seleccionado.getRut());
+            datos.setAll(repositorio.listar());
+            limpiarFormulario();
+            mostrarMensaje("Cliente eliminado.", false);
+        } catch (ReglaNegocioExcepcion e) {
+            mostrarMensaje(e.getMessage(), true);
+        } catch (PersistenciaExcepcion e) {
+            mostrarMensaje("Error de base de datos: " + e.getMessage(), true);
+        }
+    }
+
+    @FXML
+    private void onCerrar() {
+        ((Stage) txtRut.getScene().getWindow()).close();
+    }
+
+    private void cargarEnFormulario(Cliente cliente) {
+        editando = true;
+        txtRut.setText(cliente.getRut());
+        txtRut.setDisable(true);
+        txtNombre.setText(cliente.getNombreCompleto());
+        txtTelefono.setText(cliente.getTelefono());
+        btnEliminar.setDisable(false);
+        lblMensaje.setText("");
+    }
+
+    private void limpiarFormulario() {
+        editando = false;
+        tablaClientes.getSelectionModel().clearSelection();
+        txtRut.clear();
+        txtRut.setDisable(false);
+        txtNombre.clear();
+        txtTelefono.clear();
+        btnEliminar.setDisable(true);
+    }
+
+    private void mostrarMensaje(String texto, boolean esError) {
+        lblMensaje.setText(texto);
+        lblMensaje.getStyleClass().removeAll("mensaje-error", "mensaje-ok");
+        lblMensaje.getStyleClass().add(esError ? "mensaje-error" : "mensaje-ok");
+    }
 }
