@@ -157,4 +157,161 @@ public class MainController {
         }
     }
 
+    @FXML
+    private void onEliminar() {
+        Arriendo seleccionado = tablaArriendos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            return;
+        }
+        if (!confirmar("Eliminar arriendo",
+                "¿Eliminar definitivamente el arriendo " + seleccionado.getCodigo() + "?")) {
+            return;
+        }
+        try {
+            arriendoRepository.eliminar(seleccionado.getCodigo());
+            refrescarTabla(null);
+        } catch (PersistenciaExcepcion e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de base de datos", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onClientes() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(MainApp.RUTA_VISTAS + "ClientesView.fxml"));
+            Parent raiz = loader.load();
+            ClientesController controlador = loader.getController();
+            controlador.setRepositorio(clienteRepository);
+            abrirVentana(raiz, "Clientes");
+            recargarDesdeBD();
+        } catch (IOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz",
+                    "No se pudo abrir la vista de clientes: " + e.getMessage());
+        }
+    }
+
+    private void abrirFormulario(Arriendo existente) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(MainApp.RUTA_VISTAS + "FormularioArriendoView.fxml"));
+            Parent raiz = loader.load();
+            FormularioArriendoController formulario = loader.getController();
+
+            formulario.setClientes(clienteRepository.listar());
+            if (existente == null) {
+                formulario.setGuardador(arriendoRepository::registrar);
+            } else {
+                formulario.setGuardador(arriendoRepository::modificar);
+                formulario.setArriendo(existente);
+            }
+
+            abrirVentana(raiz, existente == null ? "Nuevo arriendo" : "Editar arriendo");
+
+            if (formulario.isGuardado()) {
+                refrescarTabla(formulario.getResultado().getCodigo());
+            }
+        } catch (IOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz",
+                    "No se pudo abrir el formulario: " + e.getMessage());
+        }
+    }
+
+    private void abrirVentana(Parent raiz, String titulo) {
+        Stage ventana = new Stage();
+        ventana.initModality(Modality.APPLICATION_MODAL);
+        ventana.initOwner(tablaArriendos.getScene().getWindow());
+        ventana.setTitle(titulo);
+        Scene escena = new Scene(raiz);
+        escena.getStylesheets().addAll(tablaArriendos.getScene().getStylesheets());
+        ventana.setScene(escena);
+        ventana.showAndWait();
+    }
+
+    private void recargarDesdeBD() {
+        try {
+            clienteRepository.cargar();
+            arriendoRepository.cargar();
+        } catch (PersistenciaExcepcion e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "No se pudo leer la base de datos",
+                    e.getMessage() + "\n\nCausa: " + (e.getCause() != null ? e.getCause().getMessage() : "desconocida")
+                            + "\n\nRevise que MySQL esté activo y que haya ejecutado sql/andes_rent.sql.");
+        }
+        refrescarTabla(null);
+    }
+
+    private void refrescarTabla(String codigoASeleccionar) {
+        datos.setAll(arriendoRepository.listar());
+        if (codigoASeleccionar != null) {
+            for (Arriendo a : tablaArriendos.getItems()) {
+                if (a.getCodigo().equals(codigoASeleccionar)) {
+                    tablaArriendos.getSelectionModel().select(a);
+                    break;
+                }
+            }
+        }
+        actualizarBotones();
+        actualizarResumen();
+    }
+
+    private void aplicarFiltro() {
+        String texto = txtFiltro.getText() == null ? "" : txtFiltro.getText().trim().toLowerCase();
+        String estado = cmbEstadoFiltro.getValue();
+        filtrados.setPredicate(a -> coincideTexto(a, texto) && coincideEstado(a, estado));
+        actualizarResumen();
+    }
+
+    private boolean coincideTexto(Arriendo a, String texto) {
+        if (texto.isEmpty()) {
+            return true;
+        }
+        String contenido = (a.getCodigo() + " " + a.getTipo() + " " + a.getMarca() + " "
+                + a.getModelo() + " " + a.getDetalle() + " " + a.getCliente().getNombreCompleto()
+                + " " + a.getCliente().getRut()).toLowerCase();
+        return contenido.contains(texto);
+    }
+
+    private boolean coincideEstado(Arriendo a, String estado) {
+        return estado == null || TODOS.equals(estado) || a.getEstado().getEtiqueta().equals(estado);
+    }
+
+    private void actualizarBotones() {
+        Arriendo seleccionado = tablaArriendos.getSelectionModel().getSelectedItem();
+        boolean hay = seleccionado != null;
+        boolean devuelto = hay && seleccionado.getEstado().esFinal();
+        btnEditar.setDisable(!hay || devuelto);
+        btnAvanzar.setDisable(!hay || devuelto);
+        btnEliminar.setDisable(!hay);
+        if (hay && !devuelto) {
+            btnAvanzar.setText("Marcar como " + seleccionado.getEstado().siguiente());
+        } else {
+            btnAvanzar.setText("Avanzar estado");
+        }
+    }
+
+    private void actualizarResumen() {
+        if (arriendoRepository == null) {
+            lblResumen.setText("");
+            return;
+        }
+        lblResumen.setText("Mostrando " + filtrados.size() + " de " + datos.size()
+                + " arriendos  |  Costo total de lo mostrado: "
+                + Formato.pesos(ArriendoRepository.sumarCostos(filtrados))
+                + "  |  Garantías de arriendos activos: "
+                + Formato.pesos(arriendoRepository.calcularGarantiasActivas()));
+    }
+
+    private boolean confirmar(String titulo, String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.OK, ButtonType.CANCEL);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        return alerta.showAndWait().filter(boton -> boton == ButtonType.OK).isPresent();
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alerta = new Alert(tipo, mensaje, ButtonType.OK);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
+    }
 }
