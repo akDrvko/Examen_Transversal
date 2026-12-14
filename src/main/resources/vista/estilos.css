@@ -1,0 +1,49 @@
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+.raiz {
+    -fx-background-color: #f4f6f4;
+}
+.titulo {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4d3a;
+}
+.subtitulo {
+    -fx-text-fill: #5b6b62;
+}
+.boton-primario {
+    -fx-background-color: #2e7d5b;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.boton-primario:hover {
+    -fx-background-color: #256b4d;
+}
+.boton-primario:disabled {
+    -fx-opacity: 0.45;
+}
+.boton-peligro {
+    -fx-background-color: #b3382c;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.boton-peligro:disabled {
+    -fx-opacity: 0.45;
+}
+.mensaje-error {
+    -fx-text-fill: #b3382c;
+    -fx-font-weight: bold;
+}
+.mensaje-ok {
+    -fx-text-fill: #2e7d5b;
+    -fx-font-weight: bold;
+}
+.resumen {
+    -fx-text-fill: #1f4d3a;
+    -fx-font-weight: bold;
+}

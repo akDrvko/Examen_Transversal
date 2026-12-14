@@ -14,7 +14,7 @@ import java.io.IOException;
 
 public class MainApp extends Application{
 
-    public static final String RUTA_VISTAS = "/cl/andesrent/vista/";
+    public static final String RUTA_VISTAS = "/vista/";
 
     @Override
     public void start(Stage escenario) throws IOException {
